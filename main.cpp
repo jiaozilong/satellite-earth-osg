@@ -15,6 +15,8 @@
 #include <osg/LightSource>
 #include <osg/PositionAttitudeTransform>
 #include <osg/AnimationPath>
+#include <osg/LineWidth>
+#include <osgGA/TrackballManipulator>
 #include <iostream>
 #include <cmath>
 
@@ -31,9 +33,9 @@ osg::ref_ptr<osg::Node> createEarth()
     
     // Create blue Earth material
     osg::ref_ptr<osg::Material> earthMaterial = new osg::Material();
-    earthMaterial->setDiffuse(osg::Vec4(0.1, 0.3, 0.8, 1.0));  // Blue color
-    earthMaterial->setSpecular(osg::Vec4(0.5, 0.5, 0.5, 1.0));
-    earthMaterial->setShininess(25.0);
+    earthMaterial->setDiffuse(osg::Material::FRONT_AND_BACK, osg::Vec4(0.1, 0.3, 0.8, 1.0));  // Blue color
+    earthMaterial->setSpecular(osg::Material::FRONT_AND_BACK, osg::Vec4(0.5, 0.5, 0.5, 1.0));
+    earthMaterial->setShininess(osg::Material::FRONT_AND_BACK, 25.0f);
     earthGeode->getOrCreateStateSet()->setAttributeAndModes(earthMaterial);
     
     return earthGeode;
@@ -52,9 +54,9 @@ osg::ref_ptr<osg::Node> createSatellite()
     
     // Create silver/gray satellite material
     osg::ref_ptr<osg::Material> satelliteMaterial = new osg::Material();
-    satelliteMaterial->setDiffuse(osg::Vec4(0.7, 0.7, 0.7, 1.0));  // Gray color
-    satelliteMaterial->setSpecular(osg::Vec4(1.0, 1.0, 1.0, 1.0));
-    satelliteMaterial->setShininess(100.0);
+    satelliteMaterial->setDiffuse(osg::Material::FRONT_AND_BACK, osg::Vec4(0.7, 0.7, 0.7, 1.0));  // Gray color
+    satelliteMaterial->setSpecular(osg::Material::FRONT_AND_BACK, osg::Vec4(1.0, 1.0, 1.0, 1.0));
+    satelliteMaterial->setShininess(osg::Material::FRONT_AND_BACK, 100.0f);
     satelliteGeode->getOrCreateStateSet()->setAttributeAndModes(satelliteMaterial);
     
     return satelliteGeode;
@@ -90,7 +92,8 @@ osg::ref_ptr<osg::Node> createOrbitPath(double radius)
     
     // Create state set for transparency
     osg::ref_ptr<osg::StateSet> stateSet = orbitGeometry->getOrCreateStateSet();
-    stateSet->setAttributeAndModes(new osg::LineWidth(2.0));
+    osg::ref_ptr<osg::LineWidth> lineWidth = new osg::LineWidth(2.0f);
+    stateSet->setAttributeAndModes(lineWidth);
     stateSet->setMode(GL_LIGHTING, osg::StateAttribute::OFF);
     
     osg::ref_ptr<osg::Geode> orbitGeode = new osg::Geode();
@@ -175,9 +178,9 @@ int main(int argc, char** argv)
     viewer.setSceneData(scene);
     
     // Set up camera manipulator
-    osg::ref_ptr<osg::Producer::CameraManipulator> cameraManipulator = 
+    osg::ref_ptr<osgGA::TrackballManipulator> cameraManipulator = 
         new osgGA::TrackballManipulator();
-    viewer.setCameraManipulator(cameraManipulator);
+    viewer.setCameraManipulator(cameraManipulator.get());
     
     // Set initial camera position
     cameraManipulator->setHomePosition(
